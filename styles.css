@@ -943,6 +943,12 @@
   #screen-library{ background:linear-gradient(180deg,#14172a,#0e0b12); }
 
   #bonds-content{ padding:70px 16px 50px; }
+  #forge-content{ padding:70px 16px 50px; }
+  .sync-btn.sock{ width:46px; height:34px; padding:0; margin:0; display:inline-flex; align-items:center; justify-content:center; flex-shrink:0; }
+  #records-content{ padding:70px 16px 50px; }
+  #screen-records{ background:linear-gradient(180deg,#171a22,#0e0b12); }
+  .sync-input{ width:100%; padding:10px; border-radius:12px; border:1px solid #3a3350; background:#16121d; color:var(--cream); font-family:'Karla',sans-serif; font-size:13px; }
+  #screen-forge{ background:linear-gradient(180deg,#1f1612,#0e0b12); }
   #screen-bonds{ background:linear-gradient(180deg,#1a1322,#0e0b12); }
   .bond-av{ float:right; width:48px; height:48px; border-radius:50%; object-fit:cover; border:2px solid var(--sun); margin:0 0 6px 8px; }
 

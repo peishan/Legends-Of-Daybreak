@@ -144,7 +144,24 @@ const bot = async (maxZones) => {
     rec.lvlOut = P.level; rec.gold = P.gold; out.push(rec);
   }
   const unread = CHAPTERS.filter(c => !GameState.readChapters.has(c.id)).map(c => c.id);
-  return { out, level: P.level, unread, hunts, siege: siegeLog, war: warLog, library: { total: lib().total, done: lib().done, wins: lib().wins }, guild: { rank: guildRank().name, rep: GameState.guild.rep, owned: Object.keys(GameState.guild.owned).length }, errs: window.__errs || [] };
+  const endless = {};
+  if (window.startEndless) for (const kind of ['rush', 'frontier']) {
+    if (!endUnlocked(kind)) continue;
+    const streaks = [], why = [];
+    for (let run = 0; run < 3; run++) {
+      startEndless(kind, true); let guard = 0, last = 0;
+      while (trainingMode === kind && guard++ < 60) {
+        const ok = fight(4000); last = endRun ? endRun.streak : last;
+        if (!ok) { why.push('timeout'); break; }
+        if (trainingMode !== kind) { why.push(`end mode=${trainingMode} php=${Math.round(P.hp / P.mhp * 100)}`); break; }
+        startEndless(kind, false);
+      }
+      streaks.push(endRun ? endRun.streak : last);
+      adv(3000); if (trainingMode) { try { closeBattle(true); } catch (e) {} }
+    }
+    endless[kind] = streaks; endless[kind + 'Why'] = why;
+  }
+  return { out, endless, level: P.level, unread, hunts, siege: siegeLog, war: warLog, library: { total: lib().total, done: lib().done, wins: lib().wins }, guild: { rank: guildRank().name, rep: GameState.guild.rep, owned: Object.keys(GameState.guild.owned).length }, errs: window.__errs || [] };
 };
 
 (async () => {
@@ -168,6 +185,7 @@ const bot = async (maxZones) => {
   console.log('guild:', JSON.stringify(res.guild), '| hunts:', res.hunts.map(x => `${x.hunt}@L${x.lvl}${x.failed ? ' FAILED' : ' tries ' + x.tries + ' low ' + x.low}`).join('; '));
   console.log('war musters', res.war.length, 'streaks', res.war.map(w => 'L' + w.lvl + ':' + w.streak).join(' '));
   const sg = res.siege; console.log('siege attempts', sg.length, 'broken', sg.filter(x => x.won).length, 'tiers reached', Math.max(...sg.map(x => x.tier)), '| library', JSON.stringify(res.library));
+  console.log('endless streaks:', JSON.stringify(res.endless));
   console.log(`chapters read ${CHAPTER_TOTAL - res.unread.length}/${CHAPTER_TOTAL}`, res.unread.length ? 'unread: ' + res.unread.slice(0, 20).join(',') : '');
   console.log('page errors:', [...errs, ...res.errs].slice(0, 5));
   require('fs').writeFileSync(process.env.PLAYBOT_OUT || '/dev/null', JSON.stringify(rows, null, 1));
