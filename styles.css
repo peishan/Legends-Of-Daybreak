@@ -948,6 +948,8 @@
   #records-content{ padding:70px 16px 50px; }
   #screen-records{ background:linear-gradient(180deg,#171a22,#0e0b12); }
   .sync-input{ width:100%; padding:10px; border-radius:12px; border:1px solid #3a3350; background:#16121d; color:var(--cream); font-family:'Karla',sans-serif; font-size:13px; }
+  #temple-content{ padding:70px 16px 50px; }
+  #screen-temple{ background:linear-gradient(180deg,#221a14,#0e0b12); }
   #screen-forge{ background:linear-gradient(180deg,#1f1612,#0e0b12); }
   #screen-bonds{ background:linear-gradient(180deg,#1a1322,#0e0b12); }
   .bond-av{ float:right; width:48px; height:48px; border-radius:50%; object-fit:cover; border:2px solid var(--sun); margin:0 0 6px 8px; }
