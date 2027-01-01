@@ -161,7 +161,22 @@ const bot = async (maxZones) => {
     }
     endless[kind] = streaks; endless[kind + 'Why'] = why;
   }
-  return { out, endless, level: P.level, unread, hunts, siege: siegeLog, war: warLog, library: { total: lib().total, done: lib().done, wins: lib().wins }, guild: { rank: guildRank().name, rep: GameState.guild.rep, owned: Object.keys(GameState.guild.owned).length }, errs: window.__errs || [] };
+  const chains = { merc:[], defend:[] };
+  if (window.startContract) {
+    const runChain = (start, mode) => {
+      start(); if (!seq) return 'nostart'; let n = 0;
+      while (seq && trainingMode === mode && n++ < 12) {
+        const ok = fight(4000); if (!ok) return 'timeout';
+        if (trainingMode !== mode) return 'lost@' + n;
+        if (seq.i >= seq.enemies.length) { endChain(); return 'won'; }
+        startChainFight();
+      }
+      return 'stuck';
+    };
+    for (let i = 0; i < 12; i++) chains.merc.push(runChain(startContract, 'merc'));
+    claimedHolds().forEach(id => { siegeSave()[id] = { active: true, day: guildWeek() }; chains.defend.push(id + ':' + runChain(() => startDefense(id), 'defend')); });
+  }
+  return { out, endless, chains, level: P.level, unread, hunts, siege: siegeLog, war: warLog, library: { total: lib().total, done: lib().done, wins: lib().wins }, guild: { rank: guildRank().name, rep: GameState.guild.rep, owned: Object.keys(GameState.guild.owned).length }, errs: window.__errs || [] };
 };
 
 (async () => {
@@ -185,6 +200,7 @@ const bot = async (maxZones) => {
   console.log('guild:', JSON.stringify(res.guild), '| hunts:', res.hunts.map(x => `${x.hunt}@L${x.lvl}${x.failed ? ' FAILED' : ' tries ' + x.tries + ' low ' + x.low}`).join('; '));
   console.log('war musters', res.war.length, 'streaks', res.war.map(w => 'L' + w.lvl + ':' + w.streak).join(' '));
   const sg = res.siege; console.log('siege attempts', sg.length, 'broken', sg.filter(x => x.won).length, 'tiers reached', Math.max(...sg.map(x => x.tier)), '| library', JSON.stringify(res.library));
+  console.log('chains:', JSON.stringify(res.chains));
   console.log('endless streaks:', JSON.stringify(res.endless));
   console.log(`chapters read ${CHAPTER_TOTAL - res.unread.length}/${CHAPTER_TOTAL}`, res.unread.length ? 'unread: ' + res.unread.slice(0, 20).join(',') : '');
   console.log('page errors:', [...errs, ...res.errs].slice(0, 5));
